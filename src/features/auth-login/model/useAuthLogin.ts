@@ -27,8 +27,6 @@ export function useAuthLogin() {
             if (error instanceof ApiError)
                 notify({ message: error.message, type: 'error' });
 
-            notify({ message: 'E-mail ou senha inválidos.', type: 'error' });
-
             return false;
         } finally {
             setIsLoginLoading(false);
