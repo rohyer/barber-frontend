@@ -1,25 +1,39 @@
+import { useState } from 'react';
+
 import { useSession } from '@/entities/session';
+import { ApiError } from '@/shared/api/apiError';
+import { notify } from '@/shared/lib';
 
 import { authLoginUser } from '../api/authLoginUser';
 import type { Credentials } from './authLogin.type';
 
 export function useAuthLogin() {
-    const { setUser, setIsLoading } = useSession();
+    const [isLoginLoading, setIsLoginLoading] = useState(false);
+
+    const { setUser } = useSession();
 
     const login = async (credentials: Credentials) => {
-        setIsLoading(true);
+        setIsLoginLoading(true);
 
-        const response = await authLoginUser(credentials);
+        try {
+            const response = await authLoginUser(credentials);
 
-        setIsLoading(false);
+            setIsLoginLoading(false);
 
-        if (!response)  
-            return false;
-
-        setUser(response);
+            setUser(response);
         
-        return true;
+            return true;
+        } catch(error) {
+            if (error instanceof ApiError)
+                notify({ message: error.message, type: 'error' });
+
+            notify({ message: 'E-mail ou senha inválidos.', type: 'error' });
+
+            return false;
+        } finally {
+            setIsLoginLoading(false);
+        }
     };
 
-    return { login };
+    return { login, isLoginLoading };
 }

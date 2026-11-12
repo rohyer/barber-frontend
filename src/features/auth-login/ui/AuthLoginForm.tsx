@@ -9,7 +9,7 @@ export function AuthLoginForm() {
 
     const navigate = useNavigate();
 
-    const { login } = useAuthLogin();
+    const { login, isLoginLoading } = useAuthLogin();
 
     const onFinish = async (values: FormValues) => {
         const response = await login(values);
@@ -47,7 +47,13 @@ export function AuthLoginForm() {
             </Form.Item>
 
             <Form.Item>
-                <Button type='primary' htmlType='submit' size='large' block>
+                <Button
+                    type='primary' 
+                    htmlType='submit'
+                    size='large'
+                    loading={isLoginLoading}
+                    block
+                >
                     Entrar
                 </Button>
             </Form.Item>

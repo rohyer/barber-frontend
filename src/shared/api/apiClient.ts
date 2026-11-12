@@ -1,4 +1,5 @@
 import { ApiError } from './apiError';
+import type { ApiResponseError } from './apiResponse';
 
 type ApiClientOptions<T> = {
     method: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
@@ -28,15 +29,12 @@ export const apiClient = async<TResponse, TPayload = void>(
         throw new ApiError('Erro de rede');
     }
 
-    if (response.status === 401)
-        throw new ApiError('Usuário não autorizado', 401);
-
     if (response.status >= 500)
         throw new ApiError('Ocorreu um erro no servidor', response.status);
         
     if (!response.ok) {
-        const errorData: { message?: string } | null = await response.json().catch(() => null);
-        const message = errorData?.message || `Erro na requisição ${response.status}`;
+        const errorData: ApiResponseError | null = await response.json().catch(() => null);
+        const message = errorData?.error?.message || `Erro na requisição ${response.status}`;
 
         throw new ApiError(message, response.status);
     }
