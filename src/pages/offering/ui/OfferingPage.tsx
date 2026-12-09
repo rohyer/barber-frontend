@@ -1,0 +1,76 @@
+import { useQuery } from '@tanstack/react-query';
+import { Col, Row } from 'antd';
+import { Fragment, useState } from 'react';
+
+import type { OfferingModel } from '@/entities/offering';
+import { OfferingCard } from '@/entities/offering';
+import { offeringQueryOptions } from '@/entities/offering';
+import { DeleteOfferingModal } from '@/features/offering-delete';
+import { OfferingFormModal } from '@/widgets/offering-form-modal';
+import { OfferingHeader } from '@/widgets/offering-header';
+
+export function OfferingPage() {
+    const { data, isPending } = useQuery(offeringQueryOptions());
+
+    const [isCreteModalOpen, setIsCreateModalOpen] = useState(false);
+
+    const [deleteOfferingSelected, setDeleteOfferingSelected] = useState<OfferingModel | null>(null);
+    const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
+
+    const [updateOfferingSelected, setUpdateOfferingSelected] = useState<OfferingModel | null>(null);
+    const [isUpdateModalOpen, setIsUpdateModalOpen] = useState(false);
+
+    const cards = data?.data?.offerings.map(offering => (
+        <Col xs={24} md={12} lg={8} xl={6} xxl={4}>
+            <OfferingCard
+                offering={offering}
+                isPending={isPending}
+                onDelete={(offering: OfferingModel) => {
+                    setDeleteOfferingSelected(offering);
+                    setIsDeleteModalOpen(true);
+                }}
+                onUpdate={(offering: OfferingModel) => {
+                    setUpdateOfferingSelected(offering);
+                    setIsUpdateModalOpen(true);
+                }}
+            />
+        </Col>
+    ));
+
+    return (
+        <Fragment>
+            <OfferingHeader onCreateModalOpen={() => setIsCreateModalOpen(true)} />
+            
+            <Row gutter={[16, 16]}>
+                {cards}
+            </Row>
+
+            {isCreteModalOpen &&
+                <OfferingFormModal
+                    isOpen={isCreteModalOpen}
+                    onClose={() => setIsCreateModalOpen(false)}
+                />
+            }
+
+            {isUpdateModalOpen && updateOfferingSelected !== null &&
+                <OfferingFormModal
+                    isOpen={isUpdateModalOpen}
+                    onClose={() => {
+                        setIsUpdateModalOpen(false);
+                        setUpdateOfferingSelected(null);
+                    }}
+                    offeringToEdit={updateOfferingSelected}
+                />
+            }
+
+            {isDeleteModalOpen && deleteOfferingSelected !== null &&
+                <DeleteOfferingModal
+                    isOpen={isDeleteModalOpen}
+                    deleteOfferingSelected={deleteOfferingSelected}
+                    setDeleteOfferingSelected={setDeleteOfferingSelected}
+                    setIsDeleteModalOpen={setIsDeleteModalOpen}
+                />
+            }
+        </Fragment>
+    );
+}

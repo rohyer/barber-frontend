@@ -1,0 +1,34 @@
+import { BrowserRouter, Route,Routes } from 'react-router-dom';
+
+import { Login } from '@/pages/auth';
+import { Register } from '@/pages/auth';
+import { ClientsPage } from '@/pages/client/index.ts';
+import { EmployeesPage } from '@/pages/employee';
+import { OfferingPage } from '@/pages/offering';
+import { MainLayout } from '@/widgets/main-layout';
+
+import { PrivateRoutes } from './PrivateRoutes';
+import { PublicRoutes } from './PublicRoutes';
+
+export function AppRoutes() {
+    return (
+        <BrowserRouter>
+            <Routes>
+                <Route element={<PublicRoutes />}>
+                    <Route path='/cadastro' element={<Register />} />
+                    <Route path='/login' element={<Login />}  />
+                </Route>
+
+                <Route element={<PrivateRoutes />}>
+                    <Route path='/' element={<MainLayout />}>
+                        <Route path='/atendimentos' />
+                        <Route path='/clientes' element={<ClientsPage />} />
+                        <Route path='/colaboradores' element={<EmployeesPage />} />
+                        <Route path='/servicos' element={<OfferingPage />} />
+                        <Route path='/estatisticas' />
+                    </Route>
+                </Route>
+            </Routes>
+        </BrowserRouter>  
+    );
+}
